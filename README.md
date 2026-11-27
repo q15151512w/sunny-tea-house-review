@@ -44,10 +44,29 @@ DEEPSEEK_API_KEY=sk-xxxx
 # LLM_API_KEY=sk-xxxx
 ```
 
-## 部署（Vercel）
+## 部署
+
+两份适配层共用同一个 `lib/handler.js`，部署到哪个平台都行。
+
+### Netlify（推荐 · 当前测试链接用的这个）
 
 ```bash
-npm i -g vercel   # 或用网页导入仓库
+npm i -g netlify-cli
+netlify login
+netlify sites:create --name sunny-tea-house-review
+netlify env:set DEEPSEEK_API_KEY sk-xxxx --context production
+netlify env:set LLM_MAX_ATTEMPTS 3 --context production   # 同步函数默认 10s 超时
+netlify deploy --prod
+```
+
+配置见 `netlify.toml`：静态目录为仓库根，`/api/generate` 转发到 `netlify/functions/generate`。
+
+> Netlify 同步函数默认 10 秒超时，所以线上把重试上限调到 3 次（本地/其他平台默认 4 次）。
+
+### Vercel（备选）
+
+```bash
+npm i -g vercel
 vercel            # 首次部署
 ```
 
@@ -145,7 +164,10 @@ npm run selftest:http            # 也可以打本地 HTTP 接口
 ├── styles.css            # 样式（移动端优先）
 ├── app.js                # 交互逻辑 + 中英界面切换
 ├── config.json           # Place ID / 小红书链接（可配置）
-├── api/generate.js       # Vercel Function：唯一模型出口
+├── api/generate.js       # Vercel 适配层（唯一模型出口）
+├── netlify/functions/
+│   └── generate.mjs      # Netlify 适配层（共用 lib/handler.js）
+├── netlify.toml          # 静态目录 + /api/generate 转发
 ├── lib/
 │   ├── store.js          # 店铺资料（唯一事实来源）
 │   ├── prompts.js        # 提示词构建 + 随机写作变量

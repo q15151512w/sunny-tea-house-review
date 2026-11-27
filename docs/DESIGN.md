@@ -72,8 +72,9 @@ NFC 碰一碰是手机场景：单列布局、大按钮、单手可达的复制�
 └───────────────▲──────────────────────────┬────────────────────┘
                 │ JSON                      │ POST /api/generate
                 │                           ▼
-┌──────────────────────── Vercel Function（唯一模型出口） ────────┐
-│  api/generate.js                                              │
+┌──────── Serverless Function（唯一模型出口，Vercel / Netlify 适配层） ────────┐
+│  api/generate.js（Vercel） / netlify/functions/generate.mjs（Netlify）        │
+│  · 两者都只是薄适配层，共用 lib/handler.js                                   │
 │   ├─ 入参校验 / 简易限流                                       │
 │   ├─ lib/generate.js  生成管线（≤4 次尝试）                     │
 │   │    ├─ lib/prompts.js  客观资料 + 随机写作变量 → 提示词      │
