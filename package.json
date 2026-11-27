@@ -1,0 +1,16 @@
+{
+  "name": "sunny-tea-house-review",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sunny Tea House 顾客端评价页 · 碰一下 AI 应用工程师实操作业",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "selftest": "node scripts/selftest.mjs",
+    "selftest:http": "node scripts/selftest.mjs --base http://localhost:3000"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
