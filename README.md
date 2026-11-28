@@ -17,9 +17,9 @@
 ## 技术栈
 
 - **前端**：原生 HTML / CSS / JS，零框架、零构建，移动端优先
-- **后端**：Vercel Serverless Function（Node.js，零第三方依赖），唯一模型出口
+- **后端**：Serverless Function（Node.js，零第三方依赖；Vercel / Netlify 双适配，当前部署在 Netlify），唯一模型出口
 - **模型**：默认 DeepSeek `deepseek-chat`，任何 OpenAI 兼容接口均可通过环境变量切换
-- **校验**：服务端程序化校验（格式 / 事实边界 / 顾客保真 / 避重）+ 带原因重试，最多 4 次
+- **校验**：服务端程序化校验（格式 / 事实边界 / 顾客保真 / 避重）+ 带原因重试（本地最多 4 次，线上 3 次）
 
 ## 本地运行
 
@@ -33,7 +33,7 @@ cp .env.example .env.local
 # 2. 启动（零依赖，无需 npm install）
 npm run dev
 # 打开 http://localhost:3000
-# 如果 3000 端口被占用（如 VMware vmnat）：PORT=3100 npm run dev
+# 如果 3000 被占用：PORT=3100 npm run dev
 ```
 
 > 自测脚本默认打本地接口 `http://localhost:3000`，换端口时用 `npm run selftest:http -- --base http://localhost:3100`。
@@ -84,7 +84,7 @@ vercel            # 首次部署
 | `LLM_MODEL` | 否 | 默认 `deepseek-chat` |
 | `LLM_API_KEY` | 否 | 优先于 `DEEPSEEK_API_KEY` |
 
-也兼容 Netlify / Cloudflare Pages（Functions），目录结构按目标平台微调即可；核心逻辑在 `lib/`，不依赖 Vercel API。
+核心逻辑在 `lib/`，只依赖 Node 标准 API；目前已验证 Vercel 与 Netlify 两种部署，其他平台需要另写一层薄适配（未验证）。
 
 > **密钥安全**：前端代码中不存在任何密钥；所有模型调用经由 `POST /api/generate`，密钥只从服务端环境变量读取。
 > 仓库、文档、截图里都只有 `sk-xxxx` 占位符；本地 `.env*` 与 `.netlify-token` 均已被 `.gitignore` 忽略。
@@ -111,7 +111,7 @@ vercel            # 首次部署
 | 设备 / 浏览器 | Place ID | 表现 |
 |---|---|---|
 | 未配置 Place ID（默认） | — | 自动降级为 Google 地图搜索链接（逻辑已实现并上线） |
-| Android 手机（已装小红书） | — | 点「复制并打开小红书」打开网页版；网页内「打开 App」回落到应用宝下载页（渠道包 App Links 未匹配） |
+| Android 手机（已装小红书） | — | 点「复制并打开小红书」打开官方网页发布页；移动端页面自身引导下载 App，网页内「打开 App」回落到应用宝（渠道包 App Links 未匹配） |
 | Android 手机（尝试直接唤起） | — | intent:// 与 xhsdiscover:// 均未拉起 App（应用宝渠道包未注册唤起协议）；已移除该入口，回退为「复制 + 手动打开 App 粘贴」 |
 | 手机 + 真实 Place ID | 未测 | 需在手机上验证 writereview 跳转（只验证，不发布评价） |
 
@@ -129,7 +129,7 @@ vercel            # 首次部署
 
 ## 校验与重试（「怎么证明能直接发」）
 
-`lib/validate.js` 实现平台格式、事实边界、顾客保真、避重四类检查（完整清单见 `docs/DESIGN.md` §5）。生成管线：**校验不通过 → 回灌问题 → 重抽写作变量重试，最多 4 次 → 仍失败则明确提示「生成失败，请重试」，绝不返回空稿或半截稿。**
+`lib/validate.js` 实现平台格式、事实边界、顾客保真、避重四类检查（完整清单见 `docs/DESIGN.md` §5）。生成管线：**校验不通过 → 回灌问题 → 重抽写作变量重试（本地最多 4 次、线上 3 次） → 仍失败则明确提示「生成失败，请重试」，绝不返回空稿或半截稿。**
 
 两个确定性兜底（不改语义）：小红书正文缺 emoji 时自动补一个；地址与话题标签由程序统一拼接。
 
@@ -160,12 +160,12 @@ npm run selftest:http            # 也可以打本地 HTTP 接口
 6. Google `writereview` 链接非官方格式，不同手机表现不同，已做降级方案；
 7. 限流为单实例内存级，仅作成本兜底；
 8. 未对用户输入做 prompt injection 防护（输出仍会经过事实与格式校验，影响有限）；
-9. 未实现部分：无（如后续有未完成项会在此说明）。
+9. 计划内的功能均已完成；仍有两个未验证项——Google Place ID 真机跳转（测试网络无法访问 Google）与小红书 App 唤起（平台限制），原因见上文。
 
 ## 成本控制
 
 - 模型选便宜档（deepseek-chat），`max_tokens` 700；
-- 每次生成通常 1 次调用通过，重试上限 4 次；
+- 自测中 17/25 一次通过，其余 1~3 次重试后通过；重试上限本地 4 次、线上 3 次；
 - 服务端按 IP 限流 20 次/分钟；
 - 前端不轮询、不自动重试，仅用户点击触发。
 
