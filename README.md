@@ -6,7 +6,9 @@
 
 - 代码仓库：https://github.com/q15151512w/sunny-tea-house-review
 
-- 前后端讲解：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（每个文件在做什么、一次请求的完整流程、演示脚本）
+- **面试应对（演示脚本 + 问答 + 预判批评）**：[`docs/INTERVIEW.md`](docs/INTERVIEW.md)
+- **功能清单（逐项验收）**：[`docs/FEATURES.md`](docs/FEATURES.md)
+- 前后端讲解：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（每个文件在做什么、一次请求的完整流程）
 - 设计文档：[`docs/DESIGN.md`](docs/DESIGN.md)
 - 提示词全文：[`docs/PROMPTS.md`](docs/PROMPTS.md)
 - 自测表（5 种输入 × 5 篇 = 25 篇）：[`docs/SELF_TEST.md`](docs/SELF_TEST.md)
