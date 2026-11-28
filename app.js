@@ -40,8 +40,8 @@ const I18N = {
     copy: '仅复制',
     copyOpenXhs: '复制并打开小红书',
     copyOpenGoogle: '复制并打开 Google',
-    openApp: '已安装小红书？直接打开 App',
-    openAppFail: '没能直接打开 App，已保留网页版入口',
+    openApp: '直接打开小红书 App',
+    openAppFail: '没能直接打开 App，请用上方按钮打开网页版',
     retry: '再试一次',
     footer: '感谢你来喝一杯 · 你的真实评价对小店很重要',
     copied: '已复制，去粘贴发布吧',
@@ -77,8 +77,8 @@ const I18N = {
     copy: 'Copy only',
     copyOpenXhs: 'Copy & open 小红书',
     copyOpenGoogle: 'Copy & open Google',
-    openApp: 'Already have the app? Open it',
-    openAppFail: 'Could not open the app — web version is still available',
+    openApp: 'Open the 小红书 app',
+    openAppFail: 'Could not open the app — use the button above for the web version',
     retry: 'Try again',
     footer: 'Thanks for stopping by · your honest words help our little shop',
     copied: 'Copied — paste and post',
@@ -368,7 +368,10 @@ function platformUrl() {
 function openXhsApp() {
   const fallback = encodeURIComponent(CONFIG.xhsUrl || 'https://www.xiaohongshu.com');
   if (/Android/i.test(navigator.userAgent)) {
-    window.location.href = `intent://home#Intent;package=com.xingin.xhs;scheme=xhsdiscover;S.browser_fallback_url=${fallback};end`;
+    window.location.href =
+      `intent://home#Intent;scheme=xhsdiscover;package=com.xingin.xhs;` +
+      `action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;` +
+      `S.browser_fallback_url=${fallback};end`;
   } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     window.location.href = 'xhsdiscover://home';
   } else {
@@ -395,8 +398,9 @@ function bindEvents() {
   els.regenBtn.addEventListener('click', generate);
   els.copyBtn.addEventListener('click', copyDraft);
   els.openBtn.addEventListener('click', copyAndOpen);
-  els.openAppBtn.addEventListener('click', async () => {
-    await copyDraft(); // 先把草稿写好剪贴板，进 App 后直接粘贴
+  els.openAppBtn.addEventListener('click', () => {
+    // 复制与跳转并行：跳转必须在用户手势内同步触发，否则浏览器会拦截 intent
+    copyDraft();
     openXhsApp();
   });
   els.draftBox.addEventListener('input', () => {
