@@ -145,7 +145,7 @@ npm run selftest                 # 直接跑生成管线（与线上同一份代
 npm run selftest:http            # 也可以打本地 HTTP 接口
 ```
 
-产物：`docs/self-test-results.md`（自动校验 + 全文），人工审阅后的版本见 `docs/SELF_TEST.md`。
+脚本会把原始结果写到本地 `docs/self-test-results.md`（已 gitignore，不随仓库发布），人工审阅后的交付版本见 `docs/SELF_TEST.md`。
 
 ## 已知问题
 

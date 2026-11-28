@@ -7,3 +7,4 @@ node_modules/
 *.log
 .netlify/
 .netlify-token
+docs/self-test-results.md
