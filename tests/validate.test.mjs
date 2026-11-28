@@ -90,6 +90,48 @@ test('顾客提到的数字不见了会被拦截', () => {
   assert.ok(issues.some((x) => x.includes('数字')));
 });
 
+test('门店优点四项全列会被拦截（规则 6）', () => {
+  const three = runXhs({ ...GOOD_XHS, body: BODY + '店里干净明亮，出餐也快，店员还会推荐口味。' });
+  assert.ok(!three.some((x) => x.includes('门店优点')), `三处不应拦截：${JSON.stringify(three)}`);
+
+  const four = runXhs({
+    ...GOOD_XHS,
+    body: BODY + '店里干净明亮，出餐也快，店员还会推荐口味，甜度和冰量也能自己选。',
+  });
+  assert.ok(four.some((x) => x.includes('门店优点')), `四项应拦截：${JSON.stringify(four)}`);
+
+  // 顾客自己选了「环境干净」，这一项不计入
+  const selected = runXhs(
+    { ...GOOD_XHS, body: BODY + '店里干净明亮，出餐也快，店员还会推荐口味，甜度和冰量也能自己选。' },
+    { tags: ['clean'] },
+  );
+  assert.ok(!selected.some((x) => x.includes('门店优点')), `选了的标签不计入：${JSON.stringify(selected)}`);
+});
+
+test('等待类措辞补漏：没站一会儿 / 干坐着等 / 站了一小会儿', () => {
+  for (const s of ['出餐快，没站一会儿就拿到了。', '出餐也快，不用干坐着等太久。', '取餐的时候稍微站了一小会儿。']) {
+    const issues = runXhs({ ...GOOD_XHS, body: BODY + s });
+    assert.ok(issues.some((x) => x.includes('排队')), `「${s}」应被拦截：${JSON.stringify(issues)}`);
+  }
+});
+
+test('「自己选甜度和冰量」这种前置写法也算门店优点', () => {
+  const draft = {
+    ...GOOD_XHS,
+    body: BODY + '店里干净明亮，出餐快，店员还会推荐口味，点单时也能自己选甜度和冰量。',
+  };
+  const issues = runXhs(draft);
+  assert.ok(issues.some((x) => x.includes('门店优点')), JSON.stringify(issues));
+});
+
+test('Google：门店优点超过两点也会被拦截', () => {
+  const text =
+    'Came in after work and got the Jasmine Green Tea Latte. The shop was clean and bright, and our drinks came out fast. ' +
+    'The staff helped me pick my own sweetness level. I would come back.';
+  const issues = validateDraft('google', normalizeDraft('google', { text }), ctx({ drinks: [] }));
+  assert.ok(issues.some((x) => x.includes('门店优点')), JSON.stringify(issues));
+});
+
 test('提到超过两杯饮品会被拦截', () => {
   const draft = {
     ...GOOD_XHS,
@@ -104,15 +146,18 @@ test('顾客选了的饮品必须出现', () => {
   assert.ok(issues.some((x) => x.includes('必须写到')));
 });
 
-test('小红书格式：标签不足 10 个、Markdown、缺 emoji 都会被拦截', () => {
+test('小红书格式：标签不足 10 个、Markdown 会被拦截', () => {
   const fewTags = runXhs({ ...GOOD_XHS, hashtags: TAGS.slice(0, 9) });
   assert.ok(fewTags.some((x) => x.includes('不足 10')));
 
   const bold = runXhs({ ...GOOD_XHS, body: '**好喝**' + BODY });
   assert.ok(bold.some((x) => x.includes('Markdown')));
+});
 
-  const noEmoji = runXhs({ ...GOOD_XHS, body: BODY.replace('😌', '') });
-  assert.ok(noEmoji.some((x) => x.includes('emoji')));
+test('缺 emoji 时自动补一个，不再整篇打回', () => {
+  const draft = normalizeDraft('xhs', { ...GOOD_XHS, body: BODY.replace('😌', '') });
+  assert.ok(/\p{Extended_Pictographic}/u.test(draft.body), '应自动补上 emoji');
+  assert.ok(!runXhs({ ...GOOD_XHS, body: BODY.replace('😌', '') }).some((x) => x.includes('emoji')));
 });
 
 test('Google：中文、标签、句数不对都会被拦截', () => {
