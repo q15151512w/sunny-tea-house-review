@@ -89,6 +89,8 @@ vercel            # 首次部署
 也兼容 Netlify / Cloudflare Pages（Functions），目录结构按目标平台微调即可；核心逻辑在 `lib/`，不依赖 Vercel API。
 
 > **密钥安全**：前端代码中不存在任何密钥；所有模型调用经由 `POST /api/generate`，密钥只从服务端环境变量读取。
+> 仓库、文档、截图里都只有 `sk-xxxx` 占位符；本地 `.env*` 与 `.netlify-token` 均已被 `.gitignore` 忽略。
+> 如果部署时终端的命令回显过真实密钥，建议立即在 DeepSeek 控制台轮换（删除旧 key → 新建 → `netlify env:set` 后重新部署）。
 
 ## 配置 Place ID
 
