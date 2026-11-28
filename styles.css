@@ -40,7 +40,7 @@ body {
 .page {
   max-width: 480px;
   margin: 0 auto;
-  padding-bottom: 36px;
+  padding-bottom: 96px; /* 给右下角浮动徽章留出空间，避免遮挡按钮 */
   position: relative;
 }
 
@@ -573,11 +573,15 @@ textarea:focus-visible {
   width: 100%;
   min-height: 46px;
   margin-top: 10px;
-  border-color: #d9c6b0;
-  background: #fffdf8;
+  border-color: #e0c7a8;
+  background: #f8ecdc;
   font-size: 14.5px;
-  font-weight: 600;
+  font-weight: 650;
   color: #7a4a2b;
+}
+
+.app-btn:hover {
+  background: #f3e2cc;
 }
 
 /* ---------- misc ---------- */
@@ -596,7 +600,7 @@ footer {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 30px;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   transform: translate(-50%, 16px);
   background: rgba(43, 33, 25, 0.93);
   color: #fff6ea;
