@@ -40,8 +40,6 @@ const I18N = {
     copy: '仅复制',
     copyOpenXhs: '复制并打开小红书',
     copyOpenGoogle: '复制并打开 Google',
-    openApp: '直接打开小红书 App',
-    openAppFail: '没能直接打开 App：草稿已复制，请手动打开小红书粘贴',
     retry: '再试一次',
     footer: '感谢你来喝一杯 · 你的真实评价对小店很重要',
     copied: '已复制，去粘贴发布吧',
@@ -77,8 +75,6 @@ const I18N = {
     copy: 'Copy only',
     copyOpenXhs: 'Copy & open 小红书',
     copyOpenGoogle: 'Copy & open Google',
-    openApp: 'Open the 小红书 app',
-    openAppFail: 'Could not open the app — draft copied, open 小红书 and paste it',
     retry: 'Try again',
     footer: 'Thanks for stopping by · your honest words help our little shop',
     copied: 'Copied — paste and post',
@@ -125,7 +121,6 @@ const els = {
   attemptBadge: $('#attemptBadge'),
   openBtn: $('#openBtn'),
   openBtnLabel: $('#openBtnLabel'),
-  openAppBtn: $('#openAppBtn'),
   regenBtn: $('#regenBtn'),
   copyBtn: $('#copyBtn'),
   errorBox: $('#errorBox'),
@@ -226,13 +221,8 @@ function renderPlatforms() {
   }
 }
 
-function isMobile() {
-  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-}
-
 function updateOpenLabel() {
   els.openBtnLabel.textContent = state.platform === 'xhs' ? t('copyOpenXhs') : t('copyOpenGoogle');
-  els.openAppBtn.classList.toggle('hidden', !(state.platform === 'xhs' && isMobile()));
 }
 
 function applyI18n() {
@@ -364,44 +354,6 @@ function platformUrl() {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONFIG.googleMapsSearchQuery)}`;
 }
 
-function copyDraftSync() {
-  const ta = document.createElement('textarea');
-  ta.value = els.draftBox.value || '';
-  ta.setAttribute('readonly', '');
-  ta.style.position = 'fixed';
-  ta.style.top = '0';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.select();
-  ta.setSelectionRange(0, ta.value.length);
-  try {
-    document.execCommand('copy');
-  } catch {}
-  ta.remove();
-  toast(t('copied'));
-}
-
-// 直接唤起小红书 App：Android 用 intent，iOS 用 scheme；失败时由系统/浏览器回落
-function openXhsApp() {
-  const fallback = encodeURIComponent(CONFIG.xhsUrl || 'https://www.xiaohongshu.com');
-  const ua = navigator.userAgent;
-  if (/Android/i.test(ua)) {
-    window.location.href =
-      `intent://home#Intent;scheme=xhsdiscover;package=com.xingin.xhs;` +
-      `action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;` +
-      `S.browser_fallback_url=${fallback};end`;
-  } else if (/iPhone|iPad|iPod/i.test(ua)) {
-    window.location.href = 'xhsdiscover://home';
-  } else {
-    toast(t('openAppFail'));
-    return;
-  }
-  // 1.5 秒后页面还在前台 → 说明没拉起 App，明确告诉用户下一步
-  setTimeout(() => {
-    if (!document.hidden) toast(t('openAppFail'));
-  }, 1500);
-}
-
 async function copyAndOpen() {
   // 先开窗口再写剪贴板：避免 await 之后被浏览器拦截弹窗
   const w = window.open(platformUrl(), '_blank', 'noopener');
@@ -421,11 +373,6 @@ function bindEvents() {
   els.regenBtn.addEventListener('click', generate);
   els.copyBtn.addEventListener('click', copyDraft);
   els.openBtn.addEventListener('click', copyAndOpen);
-  els.openAppBtn.addEventListener('click', () => {
-    // 同步复制 + 同步跳转：都在用户手势内完成，避免 intent 被浏览器拦截、剪贴板被跳转取消
-    copyDraftSync();
-    openXhsApp();
-  });
   els.draftBox.addEventListener('input', () => {
     updateDraftCount();
     autosizeDraft();
