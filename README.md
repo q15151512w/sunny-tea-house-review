@@ -2,6 +2,10 @@
 
 碰一下（Ezgo AI）AI 应用工程师实操作业。顾客碰一下台牌打开本页，选几样（也可以什么都不选），AI 写出一条**不用改就能发**的小红书笔记或 Google 评价草稿，顾客可编辑、一键复制并跳转对应平台。
 
+**在线体验：https://sunny-tea-house-review.netlify.app**
+
+- 代码仓库：https://github.com/q15151512w/sunny-tea-house-review
+
 - 设计文档：[`docs/DESIGN.md`](docs/DESIGN.md)
 - 提示词全文：[`docs/PROMPTS.md`](docs/PROMPTS.md)
 - 自测表（5 种输入 × 5 篇 = 25 篇）：[`docs/SELF_TEST.md`](docs/SELF_TEST.md)
