@@ -191,7 +191,7 @@ npm run selftest:http            # 也可以打本地 HTTP 接口
 │   └── selftest.mjs      # 25 篇自测脚本
 ├── tests/
 │   └── validate.test.mjs # 校验器 / 提示词单元测试（npm test）
-├── docs/                 # 设计 / 提示词 / 自测 / 进度
+├── docs/                 # 设计 / 提示词 / 自测 / 功能清单 / 前后端讲解
 ├── vercel.json
 └── .env.example
 ```
