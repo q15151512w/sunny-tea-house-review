@@ -109,8 +109,8 @@ vercel            # 首次部署
 
 | 设备 / 浏览器 | Place ID | 表现 |
 |---|---|---|
-| Android Chrome（待测） | — | — |
-| iPhone Safari（待测） | — | — |
+| 未配置 Place ID（默认） | — | 自动降级为 Google 地图搜索链接（逻辑已实现并上线） |
+| 手机 + 真实 Place ID | 未测 | 需在手机上验证 writereview 跳转（只验证，不发布评价） |
 
 ## 用了哪个模型 & 为什么
 
