@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: sunny-tea-house-review
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node scripts/dev-server.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: LLM_MAX_ATTEMPTS
+        value: "4"
+      - key: LLM_TIMEOUT_MS
+        value: "25000"

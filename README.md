@@ -68,6 +68,17 @@ netlify deploy --prod
 
 > Netlify 同步函数默认 10 秒超时，所以线上把重试上限调到 3 次（本地/其他平台默认 4 次）。
 
+### Node 常驻进程（Render / VPS）
+
+前端静态文件与 `/api/generate` 由**同一个 Node 进程**提供，不需要 Serverless：
+
+```bash
+npm start            # 默认 3000 端口；PORT=3100 npm start 可改
+```
+
+- **Render**：仓库根已带 `render.yaml`。在 Render 用 GitHub 登录 → New Web Service → 选择本仓库，平台会自动识别启动命令 `node scripts/dev-server.mjs`；在环境变量里填 `DEEPSEEK_API_KEY` 即可。免费实例空闲会休眠，冷启动约 30 秒。
+- **任意 VPS**：`git clone` 后 `DEEPSEEK_API_KEY=... npm start`，前面挂 Nginx/Caddy 做 HTTPS 反向代理。
+
 ### Vercel（备选）
 
 ```bash
