@@ -93,7 +93,7 @@ const I18N = {
 const CONFIG = {
   googlePlaceId: '',
   googleMapsSearchQuery: 'Sunny Tea House, 123 Example Street, San Jose, CA 95112',
-  xhsUrl: 'https://www.xiaohongshu.com',
+  xhsUrl: 'https://creator.xiaohongshu.com/publish/publish',
 };
 
 const state = {

@@ -98,11 +98,12 @@ vercel            # 首次部署
 {
   "googlePlaceId": "",
   "googleMapsSearchQuery": "Sunny Tea House, 123 Example Street, San Jose, CA 95112",
-  "xhsUrl": "https://www.xiaohongshu.com"
+  "xhsUrl": "https://creator.xiaohongshu.com/publish/publish"
 }
 ```
 
-- `googlePlaceId` 为空时，「打开 Google」自动降级为地图搜索链接；
+- `googlePlaceId` 为空时，「打开 Google」自动降级为地图搜索链接；配置后打开的是该店的「写评价」弹窗；
+- `xhsUrl` 默认指向小红书官方**网页发布页**（`creator.xiaohongshu.com/publish/publish`，电脑端粘贴即可发布）；改回 `https://www.xiaohongshu.com` 即为作业原文给的首页链接；
 - 测试跳转可填入任意真实店铺的 Place ID（在 [Google Place ID 查找工具](https://developers.google.com/maps/documentation/places/web-service/place-id) 搜店名可查），**不要实际发布评价**。
 
 ### 跳转测试记录
